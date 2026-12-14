@@ -126,9 +126,18 @@
     }
     return Object.keys(m).sort().map((n) => ({ name: n, repo_count: m[n] }));
   })();
+  const V2_TAG_COUNTS = {
+    "team-alpha/app": 6, "team-alpha/db": 3, "team-alpha/worker": 5,
+    "team-beta/web": 4, "team-beta/api": 2,
+    "shared/base": 7, "shared/runner": 2, "nginx": 9,
+  };
   const v2Repo = (full) => {
     const ns = full.includes("/") ? full.split("/")[0] : full;
-    return { name: full.includes("/") ? full.slice(ns.length + 1) : full, full_name: full };
+    return {
+      name: full.includes("/") ? full.slice(ns.length + 1) : full,
+      full_name: full,
+      tag_count: V2_TAG_COUNTS[full] || 0,
+    };
   };
   const ARTIFACTS = [
     { digest: "sha256:8f2c41ab90de", size: 821 * MB, push_time: "2026-09-22T14:18:36Z", tags: [{ name: "2026-09-22_141718" }, { name: "v1.0.0" }] },

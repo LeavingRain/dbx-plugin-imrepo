@@ -28,6 +28,7 @@ type V2Project struct {
 type V2Repo struct {
 	Name     string `json:"name"`      // short name within the namespace
 	FullName string `json:"full_name"` // namespace/name (OCI /v2/ path)
+	TagCount int    `json:"tag_count"` // filled by ReposInNamespaceWithCounts
 }
 
 // V2RepoSummary aggregates one repository: distinct images (manifest digests),
@@ -120,6 +121,24 @@ func (c *OciClient) ReposInNamespace(ctx context.Context, namespace string) ([]V
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
+}
+
+// ReposInNamespaceWithCounts adds each repository's tag count to the listing.
+// OCI v2 has no endpoint that returns counts, so this costs one tags/list call
+// per repository; unreadable repositories keep 0 instead of failing the list.
+func (c *OciClient) ReposInNamespaceWithCounts(ctx context.Context, namespace string) ([]V2Repo, error) {
+	repos, err := c.ReposInNamespace(ctx, namespace)
+	if err != nil {
+		return nil, err
+	}
+	poolMap(v2WalkWorkers, len(repos), func(i int) {
+		tags, err := c.Tags(ctx, repos[i].FullName)
+		if err != nil {
+			return
+		}
+		repos[i].TagCount = len(tags)
+	})
+	return repos, nil
 }
 
 type v2RepoRef struct {

@@ -327,7 +327,7 @@ func registryNamespaces(ctx context.Context, s *Session, _ map[string]any) (any,
 }
 
 func registryRepositories(ctx context.Context, s *Session, params map[string]any) (any, error) {
-	return s.Oci.ReposInNamespace(ctx, strParam(params, "namespace"))
+	return s.Oci.ReposInNamespaceWithCounts(ctx, strParam(params, "namespace"))
 }
 
 func registryImages(ctx context.Context, s *Session, params map[string]any) (any, error) {

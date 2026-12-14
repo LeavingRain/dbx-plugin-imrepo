@@ -569,6 +569,11 @@ def main() -> int:
         dom = browser.dom("theme=light&mode=docker", 8000)
         check("the tag table opens under a namespace",
               "team-alpha" in dom and "tag-chip" in dom, "tag table missing")
+        tree = tree_of(dom)
+        check("a v2 repository row shows its tag count",
+              re.search(r'<div class="tree-item lvl2[^"]*"[^>]*>.*?<span class="label">nginx</span>.*?<span class="meta">9</span>',
+                        tree, re.S) is not None,
+              tree[:600])
         check("each tag shows its arch badges",
               "arch-badge" in dom and "amd64" in dom and "arm64" in dom, "tag arch badges missing")
         # Same lazy read answers the digest: a v2 tags/list carries only names.

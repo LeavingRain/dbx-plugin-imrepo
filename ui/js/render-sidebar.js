@@ -111,7 +111,8 @@
     const key = IM.state.mode === "harbor"
       ? IM.cacheKey("artifacts", p.name, r.name)
       : IM.cacheKey("tags", null, r.full_name);
-    const ri = IM.treeItem("repo", "repo", r.name, r.artifact_count ? String(r.artifact_count) : "", "lvl2", key);
+    const count = r.artifact_count != null ? r.artifact_count : r.tag_count;
+    const ri = IM.treeItem("repo", "repo", r.name, count ? String(count) : "", "lvl2", key);
     ri.addEventListener("click", () => IM.selectRepo(p, r));
     if (IM.state.current.repo === r.full_name) ri.classList.add("active");
     return ri;

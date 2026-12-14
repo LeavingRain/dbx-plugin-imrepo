@@ -1114,6 +1114,8 @@ def main() -> int:
         repos = sc.result("registry/repositories", {"connectionId": "v2-conn", "namespace": "team-alpha"})
         check("repos under a namespace carry full names",
               [r["full_name"] for r in repos] == ["team-alpha/app", "team-alpha/db"], repos)
+        check("repos under a namespace carry their tag count",
+              [r.get("tag_count") for r in repos] == [2, 2], repos)
         ov = sc.result("registry/images", {"connectionId": "v2-conn", "namespace": "team-alpha"})
         check("the namespace overview dedupes tags into images and sums size",
               ov.get("repoCount") == 2 and ov.get("imageCount") == 2
